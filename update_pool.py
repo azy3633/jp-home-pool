@@ -76,10 +76,9 @@ try:
         proc=subprocess.Popen(["./mihomo","-d",".","-f","test-cfg.yaml"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
             time.sleep(6)
-            for url in ["https://muse.ai/","https://www.google.com/generate_204"]:
-                r=subprocess.run(["curl","-s","-o","/dev/null","-w","%{http_code}","--max-time","12","-x","http://127.0.0.1:17890",url],capture_output=True,text=True)
-                if r.stdout.strip() in ("200","204","301","302","403"): return True
-            return False
+            # muse.ai must open through this node; Google alone is not a pass
+            r=subprocess.run(["curl","-s","-o","/dev/null","-w","%{http_code}","--max-time","12","-x","http://127.0.0.1:17890","https://muse.ai/"],capture_output=True,text=True)
+            return r.stdout.strip() in ("200","204","301","302","403")
         finally: proc.terminate()
     tested=[p for p in kept if egress_ok(p)]
     if len(tested)>=3: kept=tested
