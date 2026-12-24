@@ -76,9 +76,11 @@ try:
         proc=subprocess.Popen(["./mihomo","-d",".","-f","test-cfg.yaml"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
             time.sleep(6)
-            # muse.ai must open through this node; Google alone is not a pass
-            r=subprocess.run(["curl","-s","-o","/dev/null","-w","%{http_code}","--max-time","12","-x","http://127.0.0.1:17890","https://muse.ai/"],capture_output=True,text=True)
-            return r.stdout.strip() in ("200","204","301","302","403")
+            # muse.ai must really open: 403/restricted page is a block, not a pass
+            r=subprocess.run(["curl","-s","-w","\n%{http_code}","--max-time","12","-x","http://127.0.0.1:17890","https://muse.ai/"],capture_output=True,text=True)
+            body,_,code=r.stdout.rpartition("\n")
+            if any(s in body for s in ("アクセスできません","アクセスが制限","提供範囲を拡大","not available in your region","access is restricted")): return False
+            return code.strip() in ("200","204","301","302")
         finally: proc.terminate()
     tested=[p for p in kept if egress_ok(p)]
     if len(tested)>=3: kept=tested
