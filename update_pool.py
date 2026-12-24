@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import yaml
 MIRROR="https://cdn.jsdelivr.net/gh/GeorgeXie2333/vpngate-list-mirror@latest/data/vpngate.csv"
 BAD_EXIT=("laud",)
+DENY_SERVERS={"119.230.108.83"}  # OPTAGE Itami: muse.ai restricted page 2026-12-24
 urllib.request.urlretrieve(MIRROR,"vpngate-mirror.csv")
 rows=[l for l in open("vpngate-mirror.csv",encoding="utf-8",errors="ignore") if not l.startswith("public-vpn-")]
 open("vpngate-nopub.csv","w").writelines(rows)
@@ -62,7 +63,7 @@ try: prev=yaml.safe_load(open("jp-home-pool.yaml"))["proxies"]
 except Exception: pass
 alln=prev+[p for p in new_nodes if p["server"] not in {q["server"] for q in prev}]
 with ThreadPoolExecutor(40) as ex: flags=list(ex.map(alive,alln))
-kept=[p for p,f in zip(alln,flags) if f][:30]
+kept=[p for p,f in zip(alln,flags) if f and p["server"] not in DENY_SERVERS][:30]
 # egress test: node must actually open https sites, purity alone is not enough
 import gzip,urllib.request as u
 try:
