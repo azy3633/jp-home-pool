@@ -71,7 +71,7 @@ try:
         open("mihomo","wb").write(gzip.decompress(data)); os.chmod("mihomo",0o755)
     def egress_ok(p):
         q={k:v for k,v in p.items() if k!="dialer-proxy"}
-        cfg={"mixed-port":17890,"mode":"global","log-level":"error","proxies":[q],"proxy-groups":[{"name":"G","type":"select","proxies":[q["name"]]}]}
+        cfg={"mixed-port":17890,"mode":"global","log-level":"error","dns":{"enable":True,"nameserver":["1.1.1.1","8.8.8.8"]},"proxies":[q],"proxy-groups":[{"name":"G","type":"select","proxies":[q["name"]]}]}
         yaml.safe_dump(cfg,open("test-cfg.yaml","w"),allow_unicode=True)
         proc=subprocess.Popen(["./mihomo","-d",".","-f","test-cfg.yaml"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
@@ -81,12 +81,16 @@ try:
             body,_,code=r.stdout.rpartition("\n")
             if any(s in body for s in ("アクセスできません","アクセスが制限","提供範囲を拡大","not available in your region","access is restricted")): return False
             return code.strip() in ("200","204","301","302")
-        finally: proc.terminate()
+        finally:
+            proc.terminate()
+            try: proc.wait(timeout=5)
+            except Exception: proc.kill()
+            time.sleep(1)
     tested=[p for p in kept if egress_ok(p)]
-    if len(tested)>=3: kept=tested
-    print("egress kept",len(kept))
+    print("egress tested pass",len(tested),"of",len(kept))
+    if tested: kept=tested
 except Exception as e:
     print("egress test skipped",e)
-if len(kept)<3: kept=new_nodes[:30]
+if not kept: kept=new_nodes[:30]
 yaml.safe_dump({"proxies":kept},open("jp-home-pool.yaml","w"),allow_unicode=True,sort_keys=False)
 print(json.dumps({"ok":True,"nodes":len(kept),"kept_prev":sum(1 for p in kept if p in prev)}))
