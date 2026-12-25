@@ -6,7 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 import yaml
 MIRROR="https://cdn.jsdelivr.net/gh/GeorgeXie2333/vpngate-list-mirror@latest/data/vpngate.csv"
 BAD_EXIT=("laud",)
-DENY_SERVERS={"119.230.108.83"}  # OPTAGE Itami: muse.ai restricted page 2026-12-24
+DENY_SERVERS={"119.230.108.83",  # OPTAGE Itami: muse.ai restricted page 2026-12-24
+              "118.159.108.111"}  # KDDI Ichibancho: muse.ai login-layer restriction 2026-12-25 (homepage 200, blocked after login)
 urllib.request.urlretrieve(MIRROR,"vpngate-mirror.csv")
 rows=[l for l in open("vpngate-mirror.csv",encoding="utf-8",errors="ignore") if not l.startswith("public-vpn-")]
 open("vpngate-nopub.csv","w").writelines(rows)
@@ -72,12 +73,27 @@ try:
         open("mihomo","wb").write(gzip.decompress(data)); os.chmod("mihomo",0o755)
     def egress_ok(p):
         q={k:v for k,v in p.items() if k!="dialer-proxy"}
-        cfg={"mixed-port":17890,"mode":"global","log-level":"error","dns":{"enable":True,"nameserver":["1.1.1.1","8.8.8.8"]},"proxies":[q],"proxy-groups":[{"name":"G","type":"select","proxies":[q["name"]]}]}
+        # NOTE: mode must be rule+MATCH,G. mode=global leaves GLOBAL on DIRECT,
+        # so curl tests the runner's own IP instead of the node (found 2026-12-25).
+        cfg={"mixed-port":17890,"mode":"rule","rules":["MATCH,G"],"log-level":"error","dns":{"enable":True,"ipv6":False,"nameserver":["https://8.8.8.8/dns-query","https://1.1.1.1/dns-query"],"default-nameserver":["1.1.1.1","8.8.8.8"]},"proxies":[q],"proxy-groups":[{"name":"G","type":"select","proxies":[q["name"]]}]}
         yaml.safe_dump(cfg,open("test-cfg.yaml","w"),allow_unicode=True)
         proc=subprocess.Popen(["./mihomo","-d",".","-f","test-cfg.yaml"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
-            time.sleep(6)
-            # muse.ai must really open: 403/restricted page is a block, not a pass
+            # wait for the OpenVPN tunnel, and prove traffic really exits via
+            # this node (exit IP must be the node server, not the runner)
+            exit_ip=None
+            for _ in range(8):
+                time.sleep(4)
+                r=subprocess.run(["curl","-s","--max-time","10","-x","http://127.0.0.1:17890","https://api.ipify.org?format=json"],capture_output=True,text=True)
+                m=re.search(r'"ip":\s*"([\d.]+)"',r.stdout)
+                if m: exit_ip=m.group(1); break
+            if exit_ip!=p["server"]:
+                print("egress exit mismatch",p["name"],"exit",exit_ip,"server",p["server"]); return False
+            # muse.ai must really open: 403/restricted page is a block, not a pass.
+            # Caveat: this only catches homepage-level blocks. Login-layer
+            # restrictions return an identical 200 homepage (verified
+            # 2026-12-25, KDDI Ichibancho) and can only be caught by a
+            # logged-in test on the user's PC, then added to DENY_SERVERS.
             r=subprocess.run(["curl","-s","-w","\n%{http_code}","--max-time","12","-x","http://127.0.0.1:17890","https://muse.ai/"],capture_output=True,text=True)
             body,_,code=r.stdout.rpartition("\n")
             if any(s in body for s in ("アクセスできません","アクセスが制限","提供範囲を拡大","not available in your region","access is restricted")): return False
