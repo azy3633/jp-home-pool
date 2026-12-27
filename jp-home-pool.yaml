@@ -3191,10 +3191,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-09-93-KDDI-Sumiyoshich
+- name: JP-03-95-OPTAGE-Osaka
   type: openvpn
-  server: 59.129.242.230
-  port: 1591
+  server: 58.188.113.188
+  port: 443
   proto: tcp
   udp: false
   username: vpn
