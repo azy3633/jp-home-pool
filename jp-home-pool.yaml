@@ -1007,10 +1007,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-02-97-NTT-ChiyodaCity
+- name: JP-11-90-SoftBank-Minato
   type: openvpn
-  server: 210.145.57.161
-  port: 1439
+  server: 126.150.137.238
+  port: 1764
   proto: tcp
   udp: false
   username: vpn
@@ -1175,10 +1175,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-11-90-SoftBank-Minato
+- name: JP-07-92-InfoSphere-Minato
   type: openvpn
-  server: 126.150.137.238
-  port: 1764
+  server: 219.102.84.229
+  port: 1357
   proto: tcp
   udp: false
   username: vpn
