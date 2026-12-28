@@ -1679,10 +1679,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-12-90-SoftBank-Minato
+- name: JP-03-96-Sony-Fujisawa
   type: openvpn
-  server: 221.44.205.161
-  port: 1692
+  server: 120.75.49.162
+  port: 1355
   proto: tcp
   udp: false
   username: vpn
