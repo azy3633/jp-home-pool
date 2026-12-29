@@ -1007,10 +1007,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-03-96-Chubu-Nisshin
+- name: JP-06-95-AsahiNet-Tokyo
   type: openvpn
-  server: 115.37.56.240
-  port: 1776
+  server: 220.146.2.46
+  port: 1439
   proto: tcp
   udp: false
   username: vpn
@@ -1175,10 +1175,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-06-95-AsahiNet-Tokyo
+- name: JP-07-95-OPTAGE-Amagasaki
   type: openvpn
-  server: 220.146.2.46
-  port: 1439
+  server: 58.191.31.119
+  port: 1354
   proto: tcp
   udp: false
   username: vpn
