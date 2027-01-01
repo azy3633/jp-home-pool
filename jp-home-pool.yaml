@@ -2351,10 +2351,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-04-93-KDDI-Tgane
+- name: JP-05-93-KDDI-Higashiizumi
   type: openvpn
-  server: 222.11.3.103
-  port: 1237
+  server: 36.12.187.151
+  port: 1789
   proto: tcp
   udp: false
   username: vpn
@@ -2519,10 +2519,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-05-93-KDDI-Higashiizumi
+- name: JP-09-90-SoftBank-Minatoku
   type: openvpn
-  server: 36.12.187.151
-  port: 1789
+  server: 60.119.33.133
+  port: 1885
   proto: tcp
   udp: false
   username: vpn
